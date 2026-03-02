@@ -15,7 +15,7 @@ const apiClient = axios.create({
 
 // Log the current API configuration in development
 if (__DEV__) {
-    console.log('API Client Configuration:', API_URL);
+    console.log('API URL:', API_URL);
 }
 
 // Request Interceptor

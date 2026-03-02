@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@dev-plugins/react-query": "^0.4.0",
+    "@expo/vector-icons": "^15.1.1",
     "@miblanchard/react-native-slider": "^2.6.0",
     "@react-native-masked-view/masked-view": "^0.3.2",
     "@react-native-picker/picker": "2.11.4",

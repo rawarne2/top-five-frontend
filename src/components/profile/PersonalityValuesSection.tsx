@@ -14,7 +14,6 @@ import { CustomSurface } from '../../containers/CustomSurface';
 import { Profile } from '../../types/profile';
 
 type EditingField =
-  | 'core_values'
   | 'interests'
   | 'life_goals'
   | 'love_languages'
@@ -89,23 +88,6 @@ export const PersonalityValuesSection: React.FC<
   }, [editingField, draftValue, profile]);
 
   const fieldConfigs: FieldConfig[] = [
-    {
-      key: 'core_values',
-      label: 'Core Values',
-      icon: 'star',
-      getValue: (p) => p.core_values || '',
-      getDisplayValue: (p) => p.core_values,
-      renderEditContent: (value, _, onChange) => (
-        <TextInputField
-          value={value}
-          onChangeText={onChange}
-          label='Core Values'
-          multiline
-          maxLength={500}
-        />
-      ),
-      modalHeight: 80,
-    },
     {
       key: 'interests',
       label: 'Interests',

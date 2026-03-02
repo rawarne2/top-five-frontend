@@ -41,20 +41,30 @@ const MatchesScreen = () => {
           .map((item, i) => renderItem({ item, index: i }))}
       <Divider />
       <Headline>Recent Matches</Headline>
-      {!matches.isLoading &&
-        matches.data?.slice(5).map((item, i) => renderItem({ item, index: i }))}
     </>
   );
 
   if (matches.isLoading) return <Text>Loading...</Text>;
   if (matches.isError) return <Text>Error loading matches</Text>;
+  if (!matches.data || matches.data.length === 0) {
+    return (
+      <View style={{ backgroundColor: theme.colors.background, flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 }}>
+        <Headline style={{ ...styles.emptyTitle, color: theme.colors.onBackground }}>No matches yet</Headline>
+        <Text style={{ ...styles.emptySubtext, color: theme.colors.onSurfaceVariant }}>
+          When you get a match, it will show up here.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View style={{ backgroundColor: theme.colors.background, flex: 1 }}>
       <VirtualizedList
-        data={matches}
+        data={matches.data?.slice(5) ?? []}
         initialNumToRender={10}
-        renderItem={renderItem}
+        renderItem={({ item, index }) => (
+          <MatchCardComponent data={item} isTop5={false} index={index} key={index} />
+        )}
         keyExtractor={(item) => item.id.toString()}
         getItemCount={getItemCount}
         getItem={getItem}
@@ -74,6 +84,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     paddingInline: 8,
     textAlign: 'left',
+  },
+  emptyTitle: {
+    fontSize: 24,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    fontSize: 16,
+    textAlign: 'center',
   },
 });
 

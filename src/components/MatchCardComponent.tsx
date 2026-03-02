@@ -4,6 +4,9 @@ import { Avatar, Card, Text, Title, useTheme } from 'react-native-paper';
 
 const MatchCardComponent = ({ data, isTop5, index }) => {
   const theme = useTheme();
+  const imageUri = data?.picture_url ?? data?.image;
+  const firstName = data?.first_name ?? '';
+  const lastName = data?.last_name ?? '';
   return (
     <Card
       mode='elevated'
@@ -16,7 +19,7 @@ const MatchCardComponent = ({ data, isTop5, index }) => {
       <Card.Content style={styles.content}>
         <View>
           <Avatar.Image
-            source={{ uri: data.image }}
+            source={imageUri ? { uri: imageUri } : undefined}
             style={styles.image}
             size={72}
           />
@@ -30,7 +33,7 @@ const MatchCardComponent = ({ data, isTop5, index }) => {
               numberOfLines={2}
               ellipsizeMode='tail'
             >
-              {data.first_name} {data.last_name}
+              {`${firstName}${lastName ? ` ${lastName}` : ''}`}
             </Text>
             {!isTop5 && (
               <Text
@@ -43,7 +46,7 @@ const MatchCardComponent = ({ data, isTop5, index }) => {
             )}
           </View>
           <Text numberOfLines={2} ellipsizeMode='tail'>
-            {data.last_message}
+            {data?.last_message ?? ''}
           </Text>
         </View>
       </Card.Content>

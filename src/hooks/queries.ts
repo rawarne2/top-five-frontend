@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSecureStoreUID } from "../utils/secureStoreManager";
 import apiClient from "../api/apiClient";
-import cards from '../data/usersCardData.json';
+// import cards from '../data/usersCardData.json';
+// import cards from '../data/updated_usersCardData.json';
 import { Profile, ProfileChoices } from "../types/profile";
 
 
@@ -30,9 +31,9 @@ export const useFetchProfileQuery = () => {
 export const fetchPotentialMatches = async () => {
     // using temporary data for now until there are a lot of potential matches in db with data backups setup to restart swiping on people
     try {
-        return cards.users;
-        // const response = await apiClient.get('/api/users/potential_matches/');
-        // return response.data;
+        // return cards.users as any //Profile[];
+        const response = await apiClient.get('/api/users/potential_matches/');
+        return response.data;
     } catch (error) {
         console.error('Error fetching potential matches:', error);
         throw error;
@@ -49,10 +50,15 @@ export const useFetchPotentialMatches = () => {
 
 export const fetchMatches = async () => {
     try {
-        // const response = await apiClient.get('api/users/matches/');
-        // return response.data;
-        return cards.users;
+        const response = await apiClient.get('/api/users/matches/');
+        const data = response.data as any;
+        if (Array.isArray(data)) return data;
+        if (data?.matches && Array.isArray(data.matches)) return data.matches;
+        return [];
+        // return cards.users;
     } catch (error) {
+        const status = (error as any)?.response?.status;
+        if (status === 404) return [];
         console.error('Error fetching matches:', error);
         throw error;
     }
@@ -64,11 +70,6 @@ export const useFetchMatches = () => {
         queryKey: ['matches'],
         queryFn: fetchMatches,
     })
-}
-
-export interface Choice {
-    value: string;
-    label: string;
 }
 
 const fetchProfileChoices = async (): Promise<ProfileChoices> => {

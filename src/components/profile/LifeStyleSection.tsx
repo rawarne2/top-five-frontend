@@ -13,8 +13,9 @@ import { Profile } from '../../types/profile';
 type EditingField =
   | 'alcohol_frequency'
   | 'cannabis_friendly'
-  | 'covid_vaccine_status'
+  | 'drug_friendly'
   | 'exercise_level'
+  | 'family_plans'
   | 'pet_preferences'
   | 'sleep_pattern'
   | 'social_media_usage'
@@ -95,12 +96,12 @@ export const LifestyleSection: React.FC<LifestyleSectionProps> = ({
       choicesKey: 'cannabis',
     },
     {
-      key: 'covid_vaccine_status',
-      label: 'Vaccine Status',
-      icon: 'needle',
-      getDisplayValue: (p) => p.covid_vaccine_status_display,
-      getValue: (p) => p.covid_vaccine_status,
-      choicesKey: 'vaccine_status',
+      key: 'drug_friendly',
+      label: 'Drug Friendly',
+      icon: 'pill',
+      getDisplayValue: (p) => p.drug_friendly_display,
+      getValue: (p) => p.drug_friendly,
+      choicesKey: 'drug',
     },
     {
       key: 'exercise_level',
@@ -109,6 +110,14 @@ export const LifestyleSection: React.FC<LifestyleSectionProps> = ({
       getDisplayValue: (p) => p.exercise_level_display,
       getValue: (p) => p.exercise_level,
       choicesKey: 'exercise',
+    },
+    {
+      key: 'family_plans',
+      label: 'Family Plans',
+      icon: 'baby-carriage',
+      getDisplayValue: (p) => p.family_plans_display,
+      getValue: (p) => p.family_plans,
+      choicesKey: 'family_plans',
     },
     {
       key: 'pet_preferences',
