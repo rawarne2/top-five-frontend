@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system';
 import { ImagePickerAsset } from 'expo-image-picker';
 import { AuthContextType, useAuth } from '../contexts/AuthContext';
@@ -104,6 +103,34 @@ export const useLogin = (useAuth: () => AuthContextType) => {
     });
 };
 
+type SignupCredentials = {
+    email: string;
+    password: string;
+    first_name: string;
+    last_name?: string;
+    birthdate: string; // YYYY-MM-DD
+};
+
+export const useSignup = (useAuth: () => AuthContextType) => {
+    const queryClient = useQueryClient();
+    const { setIsLoggedIn } = useAuth();
+
+    return useMutation({
+        mutationKey: ['signup'],
+        mutationFn: async (credentials: SignupCredentials): Promise<LoginResponse> => {
+            const response = await apiClient.post('api/users/signup/', credentials);
+            const { access, refresh } = response.data.tokens;
+            const user: User = response.data.user;
+            await saveTokenAndUserIdToSS(access, refresh, user.id.toString());
+            return { user, tokens: { access, refresh } };
+        },
+        onSuccess: (data) => {
+            queryClient.setQueryData(['user'], data.user);
+            setIsLoggedIn(true);
+        },
+    });
+};
+
 export const useLogout = () => {
     const queryClient = useQueryClient();
     const { setIsLoggedIn } = useAuth();
@@ -111,13 +138,12 @@ export const useLogout = () => {
     return useMutation({
         mutationKey: ['logout'],
         mutationFn: async () => {
-            await SecureStore.deleteItemAsync('userToken');
+            await deleteTokenAndUserIdFromSS();
         },
         onSuccess: () => {
             queryClient.setQueryData(['user'], null);
             delete apiClient.defaults.headers.common.Authorization;
             setIsLoggedIn(false);
-            deleteTokenAndUserIdFromSS();
         },
     });
 };
@@ -150,5 +176,61 @@ export const useUploadPhotosMutation = () => {
         onError: (error) => {
             console.error('Error uploading photos:', error);
         }
+    });
+};
+
+export type SwipeResult = {
+    matched: boolean;
+    match?: {
+        id: number;
+        user: { id: number; first_name: string; picture_url: string | null };
+    };
+};
+
+export const useSwipe = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationKey: ['swipe'],
+        mutationFn: async ({ toUser, action }: { toUser: number; action: 'like' | 'pass' }): Promise<SwipeResult> => {
+            const { data } = await apiClient.post('/api/users/swipe/', {
+                to_user: toUser,
+                action,
+            });
+            return data;
+        },
+        onSuccess: (result) => {
+            // A new match means the matches list is stale.
+            if (result.matched) {
+                queryClient.invalidateQueries({ queryKey: ['matches'] });
+            }
+        },
+    });
+};
+
+export type Message = {
+    id: number;
+    match: number;
+    sender: number;
+    text: string;
+    created_at: string;
+    read: boolean;
+};
+
+export const useSendMessage = (matchId: number) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationKey: ['sendMessage', matchId],
+        mutationFn: async (text: string): Promise<Message> => {
+            const { data } = await apiClient.post(`/api/users/matches/${matchId}/messages/`, { text });
+            return data;
+        },
+        onSuccess: (message) => {
+            queryClient.setQueryData<Message[]>(['messages', matchId], (prev) =>
+                prev ? [...prev, message] : [message]
+            );
+            queryClient.invalidateQueries({ queryKey: ['matches'] });
+        },
     });
 };

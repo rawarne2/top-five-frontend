@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSecureStoreUID } from "../utils/secureStoreManager";
 import apiClient from "../api/apiClient";
-// import cards from '../data/usersCardData.json';
-// import cards from '../data/updated_usersCardData.json';
 import { Profile, ProfileChoices } from "../types/profile";
 
 
@@ -29,9 +27,7 @@ export const useFetchProfileQuery = () => {
 };
 
 export const fetchPotentialMatches = async () => {
-    // using temporary data for now until there are a lot of potential matches in db with data backups setup to restart swiping on people
     try {
-        // return cards.users as any //Profile[];
         const response = await apiClient.get('/api/users/potential_matches/');
         return response.data;
     } catch (error) {
@@ -40,7 +36,6 @@ export const fetchPotentialMatches = async () => {
     }
 }
 
-// uncomment to use real data
 export const useFetchPotentialMatches = () => {
     return useQuery({
         queryKey: ['potentialMatches'],
@@ -55,7 +50,6 @@ export const fetchMatches = async () => {
         if (Array.isArray(data)) return data;
         if (data?.matches && Array.isArray(data.matches)) return data.matches;
         return [];
-        // return cards.users;
     } catch (error) {
         const status = (error as any)?.response?.status;
         if (status === 404) return [];
@@ -64,13 +58,25 @@ export const fetchMatches = async () => {
     }
 }
 
-// uncomment to use real data
 export const useFetchMatches = () => {
     return useQuery({
         queryKey: ['matches'],
         queryFn: fetchMatches,
     })
 }
+
+export const useMessages = (matchId: number) => {
+    return useQuery({
+        queryKey: ['messages', matchId],
+        queryFn: async () => {
+            const response = await apiClient.get(`/api/users/matches/${matchId}/messages/`);
+            return response.data;
+        },
+        // Lightweight near-real-time: poll while the chat is open.
+        refetchInterval: 5000,
+        enabled: !!matchId,
+    });
+};
 
 const fetchProfileChoices = async (): Promise<ProfileChoices> => {
     try {
