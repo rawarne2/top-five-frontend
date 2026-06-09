@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Avatar, Card, Text, Title, useTheme } from 'react-native-paper';
+import { Avatar, Card, Text, useTheme } from 'react-native-paper';
 
-const MatchCardComponent = ({ data, isTop5, index }) => {
+const MatchCardComponent = ({ data, isTop5, index, onPress }) => {
   const theme = useTheme();
   const imageUri = data?.picture_url ?? data?.image;
   const firstName = data?.first_name ?? '';
@@ -10,9 +10,11 @@ const MatchCardComponent = ({ data, isTop5, index }) => {
   return (
     <Card
       mode='elevated'
+      onPress={onPress}
       style={{
         ...styles.card,
-        borderColor: theme.colors.outline,
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.outlineVariant,
       }}
       key={index}
     >
@@ -29,7 +31,7 @@ const MatchCardComponent = ({ data, isTop5, index }) => {
             style={{ flexDirection: 'row', justifyContent: 'space-between' }}
           >
             <Text
-              style={styles.nameText}
+              style={[styles.nameText, { color: theme.colors.onSurface }]}
               numberOfLines={2}
               ellipsizeMode='tail'
             >
@@ -45,7 +47,11 @@ const MatchCardComponent = ({ data, isTop5, index }) => {
               >{`48hrs`}</Text>
             )}
           </View>
-          <Text numberOfLines={2} ellipsizeMode='tail'>
+          <Text
+            numberOfLines={2}
+            ellipsizeMode='tail'
+            style={{ color: theme.colors.onSurfaceVariant }}
+          >
             {data?.last_message ?? ''}
           </Text>
         </View>

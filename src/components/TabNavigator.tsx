@@ -15,9 +15,15 @@ const TabNavigator = () => {
       initialRouteName='SwipeCards'
       screenOptions={{
         tabBarActiveTintColor: colors.secondary,
+        tabBarInactiveTintColor: colors.onSurfaceVariant,
         headerShown: false,
-        tabBarStyle: { height: 80, backgroundColor: colors.onSurfaceVariant },
-        tabBarLabelStyle: { fontSize: 14 },
+        tabBarStyle: {
+          height: 80,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.outlineVariant,
+          borderTopWidth: 1,
+        },
+        tabBarLabelStyle: { fontSize: 13, fontWeight: '500' },
       }}
     >
       <Tab.Screen
