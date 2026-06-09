@@ -6,6 +6,7 @@ import React, {
   PropsWithChildren,
 } from 'react';
 import { getSSAccessToken, isValidToken } from '../utils/tokenManager';
+import { setOnAuthFailure } from '../api/authEvents';
 /*
 This context is used to determine if the user is logged in or not.
 if there is a valid token and a userId in the expo secure store,the context value isLoggedIn will be set to true.
@@ -35,6 +36,12 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({ children }) => {
         return null;
       }
     })();
+  }, []);
+
+  // Let the Axios interceptor force a logout when tokens can no longer be refreshed.
+  useEffect(() => {
+    setOnAuthFailure(() => setIsLoggedIn(false));
+    return () => setOnAuthFailure(null);
   }, []);
 
   return (

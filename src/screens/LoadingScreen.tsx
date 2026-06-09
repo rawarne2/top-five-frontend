@@ -5,8 +5,13 @@ import { useTheme } from 'react-native-paper';
 const LoadingScreen = () => {
   const theme = useTheme();
   return (
-    <View style={styles.container}>
-      <ActivityIndicator size='large' color={theme.colors.secondary} />
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.colors.background },
+      ]}
+    >
+      <ActivityIndicator size='large' color={theme.colors.tertiary} />
     </View>
   );
 };

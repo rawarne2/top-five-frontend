@@ -8,11 +8,13 @@ import {
   useTheme,
 } from 'react-native-paper';
 import { useForm, Controller } from 'react-hook-form';
+import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
 import { useLogin } from '../hooks/mutations';
 
 function LoginScreen() {
   const theme = useTheme();
+  const navigation = useNavigation<any>();
   const {
     control,
     handleSubmit,
@@ -35,16 +37,18 @@ function LoginScreen() {
       <ActivityIndicator
         size='large'
         color={theme.colors.tertiary}
-        style={{ flex: 1 }}
+        style={{ flex: 1, backgroundColor: theme.colors.background }}
       />
     );
 
   return (
     <View
       style={{
+        flex: 1,
         marginTop: 40,
         paddingHorizontal: 20,
         flexDirection: 'column',
+        backgroundColor: theme.colors.background,
       }}
     >
       <Image
@@ -62,9 +66,12 @@ function LoginScreen() {
             <TextInput
               style={{
                 ...styles.input,
+                backgroundColor: theme.colors.surface,
                 borderBottomColor: theme.colors.secondary,
               }}
               placeholder='Email'
+              placeholderTextColor={theme.colors.onSurfaceVariant}
+              textColor={theme.colors.onSurface}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -93,9 +100,12 @@ function LoginScreen() {
             <TextInput
               style={{
                 ...styles.input,
+                backgroundColor: theme.colors.surface,
                 borderBottomColor: theme.colors.secondary,
               }}
               placeholder='Password'
+              placeholderTextColor={theme.colors.onSurfaceVariant}
+              textColor={theme.colors.onSurface}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -125,7 +135,7 @@ function LoginScreen() {
           {'Login'}
         </Button>
         <Button
-          onPress={handleSubmit(() => console.log('signup'))}
+          onPress={() => navigation.navigate('Signup')}
           mode='contained-tonal'
           style={{
             marginVertical: 4,
@@ -161,7 +171,6 @@ const styles = StyleSheet.create({
     height: 36,
     borderBottomWidth: 2,
     padding: 4,
-    backgroundColor: 'white',
     marginBottom: 4,
   },
 });

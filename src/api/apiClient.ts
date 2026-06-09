@@ -1,6 +1,7 @@
 import axios from "axios";
 import { API_URL } from "@env";
-import { getSSAccessToken, getSSRefreshToken, isValidToken, saveTokenAndUserIdToSS } from "../utils/tokenManager";
+import { deleteTokenAndUserIdFromSS, getSSAccessToken, getSSRefreshToken, isValidToken, saveTokenAndUserIdToSS } from "../utils/tokenManager";
+import { triggerAuthFailure } from "./authEvents";
 
 const isNgrok = () => API_URL.includes('ngrok');
 
@@ -20,7 +21,8 @@ if (__DEV__) {
 
 // Request Interceptor
 apiClient.interceptors.request.use(async (config) => {
-    if (config.url === 'api/token/refresh/' || config.url === 'api/users/login/') {
+    const publicPaths = ['api/token/refresh/', 'api/users/login/', 'api/users/signup/'];
+    if (publicPaths.some((p) => config.url === p)) {
         return config;
     }
 
@@ -28,23 +30,29 @@ apiClient.interceptors.request.use(async (config) => {
     if (accessToken && isValidToken(accessToken)) {
         config.headers.Authorization = `Bearer ${accessToken}`;
         return config;
-    } else {
-        const refreshToken = await getSSRefreshToken();
-        if (refreshToken) { // TODO: make sure refresh token is valid
-            try {
-                const response = await apiClient.post("api/token/refresh/", { refresh: refreshToken });
-                const { access: newAccessToken, refresh: newRefreshToken } = response.data;
+    }
 
-                if (newAccessToken && newRefreshToken) {
-                    await saveTokenAndUserIdToSS(newAccessToken, newRefreshToken);
-                    config.headers.Authorization = `Bearer ${newAccessToken}`;
-                }
-            } catch (err) {
-                console.error('Error refreshing tokens: ', err);
-                throw err;
+    const refreshToken = await getSSRefreshToken();
+    // Only attempt a refresh when we hold a refresh token that hasn't itself expired.
+    if (refreshToken && isValidToken(refreshToken)) {
+        try {
+            const response = await apiClient.post("api/token/refresh/", { refresh: refreshToken });
+            const { access: newAccessToken, refresh: newRefreshToken } = response.data;
+
+            if (newAccessToken) {
+                // ROTATE_REFRESH_TOKENS may or may not return a new refresh token.
+                await saveTokenAndUserIdToSS(newAccessToken, newRefreshToken ?? refreshToken);
+                config.headers.Authorization = `Bearer ${newAccessToken}`;
+                return config;
             }
+        } catch (err) {
+            console.error('Error refreshing tokens: ', err);
         }
     }
+
+    // No usable access or refresh token: clear stored auth and signal the app to log out.
+    await deleteTokenAndUserIdFromSS();
+    triggerAuthFailure();
     return config;
 });
 
