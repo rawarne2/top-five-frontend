@@ -6,6 +6,7 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NavigationContainer } from '@react-navigation/native';
 import LoginScreen from '../LoginScreen';
 
 // Mock the AuthContext
@@ -36,7 +37,9 @@ const createWrapper = () => {
     },
   });
   return ({ children }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <NavigationContainer>{children}</NavigationContainer>
+    </QueryClientProvider>
   );
 };
 
