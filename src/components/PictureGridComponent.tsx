@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { ActivityIndicator, Button, Text, useTheme } from 'react-native-paper';
+import { ActivityIndicator, Button, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useUploadPhotosMutation } from '../hooks/mutations';
 import { useFetchProfileQuery } from '../hooks/queries';
 import * as ImagePicker from 'expo-image-picker';
@@ -23,6 +23,7 @@ export const PictureGridComponent: React.FC = () => {
   const [loadingImageIndexes, setLoadingImageIndexes] = useState<Set<number>>(
     new Set()
   );
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const uploadPhotosMutation = useUploadPhotosMutation();
 
   // Syncs local photo state with profile data from the server
@@ -60,22 +61,27 @@ export const PictureGridComponent: React.FC = () => {
         // Set loading state for the uploading image
         setLoadingImageIndexes((prev) => new Set(prev).add(photoIndex));
 
-        await uploadPhotosMutation.mutateAsync({
-          photos: [{ image: result.assets[0], key: photoIndex }],
-        });
-
-        await refetch();
-
-        // Clear loading state after successful upload
-        setLoadingImageIndexes((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(photoIndex);
-          return newSet;
-        });
+        try {
+          await uploadPhotosMutation.mutateAsync({
+            photos: [{ image: result.assets[0], key: photoIndex }],
+          });
+          await refetch();
+        } finally {
+          // Always clear the loading overlay, success or failure.
+          setLoadingImageIndexes((prev) => {
+            const newSet = new Set(prev);
+            newSet.delete(photoIndex);
+            return newSet;
+          });
+        }
       }
     } catch (error) {
       console.error('Error picking image:', error);
-      // TODO: Add user-facing error handling
+      setUploadError(
+        error instanceof Error && error.message.includes('Permission')
+          ? 'Photo access was denied. Enable it in Settings to add pictures.'
+          : "Couldn't upload that photo. Please try again."
+      );
     }
   };
 
@@ -93,7 +99,16 @@ export const PictureGridComponent: React.FC = () => {
   const renderGridItem = ({ key, image }: PhotoItem) => {
     if (isLoading) {
       return (
-        <View style={[styles.item, styles.loadingContainer]}>
+        <View
+          style={[
+            styles.item,
+            styles.loadingContainer,
+            {
+              borderColor: theme.colors.outlineVariant,
+              backgroundColor: theme.colors.surfaceVariant,
+            },
+          ]}
+        >
           <ActivityIndicator color={theme.colors.tertiary} size='large' />
         </View>
       );
@@ -102,7 +117,10 @@ export const PictureGridComponent: React.FC = () => {
     const isImageLoading = loadingImageIndexes.has(key);
 
     return (
-      <View style={styles.item} key={key}>
+      <View
+        style={[styles.item, { borderColor: theme.colors.outlineVariant }]}
+        key={key}
+      >
         <Image
           source={{ uri: image }}
           style={styles.image}
@@ -132,7 +150,9 @@ export const PictureGridComponent: React.FC = () => {
   if (isError) {
     return (
       <View style={styles.errorContainer}>
-        <Text>Failed to load photos. Please try again later.</Text>
+        <Text style={{ color: theme.colors.onSurface }}>
+          Failed to load photos. Please try again later.
+        </Text>
       </View>
     );
   }
@@ -163,6 +183,13 @@ export const PictureGridComponent: React.FC = () => {
           {uploadPhotosMutation.isPending ? 'Uploading...' : 'Upload Picture'}
         </Button>
       )}
+      <Snackbar
+        visible={!!uploadError}
+        onDismiss={() => setUploadError(null)}
+        duration={4000}
+      >
+        {uploadError}
+      </Snackbar>
     </View>
   );
 };

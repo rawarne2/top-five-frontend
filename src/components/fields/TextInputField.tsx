@@ -32,7 +32,11 @@ export const TextInputField = ({
 
   return (
     <View style={styles.container}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && (
+        <Text style={[styles.label, { color: theme.colors.onSurface }]}>
+          {label}
+        </Text>
+      )}
 
       <TextInput
         value={value}
@@ -43,28 +47,33 @@ export const TextInputField = ({
         }}
         onFocus={() => setFocused(true)}
         placeholder={placeholder}
+        placeholderTextColor={theme.colors.onSurfaceVariant}
         multiline={multiline}
         numberOfLines={multiline ? 4 : 1}
         maxLength={maxLength}
         autoCapitalize={autoCapitalize}
         mode='outlined'
+        textColor={theme.colors.onSurface}
         style={[styles.input, multiline && styles.multilineInput]}
-        outlineColor={theme.colors.tertiary}
-        activeOutlineColor={theme.colors.secondary}
+        outlineColor={theme.colors.outline}
+        activeOutlineColor={theme.colors.primary}
         error={!!error}
       />
 
       <View style={styles.bottomRow}>
         {(error || helperText) && (
           <Text
-            style={[styles.helperText, error && { color: theme.colors.error }]}
+            style={[
+              styles.helperText,
+              { color: error ? theme.colors.error : theme.colors.onSurfaceVariant },
+            ]}
           >
             {error || helperText}
           </Text>
         )}
 
         {maxLength && focused && (
-          <Text style={styles.counter}>
+          <Text style={[styles.counter, { color: theme.colors.onSurfaceVariant }]}>
             {value.length}/{maxLength}
           </Text>
         )}
@@ -83,7 +92,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   input: {
-    backgroundColor: 'white',
+    backgroundColor: 'transparent',
   },
   multilineInput: {
     maxHeight: 120,
@@ -97,10 +106,8 @@ const styles = StyleSheet.create({
   },
   helperText: {
     fontSize: 12,
-    color: 'rgba(0, 0, 0, 0.6)',
   },
   counter: {
     fontSize: 12,
-    color: 'rgba(0, 0, 0, 0.6)',
   },
 });

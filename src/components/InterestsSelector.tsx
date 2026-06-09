@@ -37,8 +37,20 @@ export const InterestsSelector = ({
           key={interest.value}
           selected={selectedInterests.includes(interest.value)}
           onPress={() => toggleInterest(interest.value)}
-          style={[styles.chip, { borderColor: theme.colors.tertiary }]}
+          style={[
+            styles.chip,
+            selectedInterests.includes(interest.value) && {
+              backgroundColor: theme.colors.primaryContainer,
+            },
+            { borderColor: theme.colors.outline },
+          ]}
+          textStyle={{
+            color: selectedInterests.includes(interest.value)
+              ? theme.colors.onPrimaryContainer
+              : theme.colors.onSurface,
+          }}
           mode='outlined'
+          showSelectedOverlay={false}
         >
           {interest.label}
         </Chip>

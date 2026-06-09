@@ -15,15 +15,13 @@ export const CustomSurface: React.FC<CustomSurfaceProps> = ({
 
   return (
     <Surface
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.colors.onSurfaceVariant,
-        },
-      ]}
-      elevation={5}
+      style={[styles.container, { backgroundColor: theme.colors.surface }]}
+      elevation={2}
     >
-      <Text variant='titleLarge' style={styles.title}>
+      <Text
+        variant='titleLarge'
+        style={[styles.title, { color: theme.colors.onSurface }]}
+      >
         {title}
       </Text>
       <View style={styles.content}>{children}</View>
@@ -33,16 +31,15 @@ export const CustomSurface: React.FC<CustomSurfaceProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 12,
+    padding: 16,
     marginVertical: 8,
-    borderRadius: 8,
+    borderRadius: 12,
   },
   title: {
-    marginBottom: 16,
+    marginBottom: 12,
     fontWeight: '600',
-    color: 'white',
   },
   content: {
-    gap: 8,
+    gap: 4,
   },
 });

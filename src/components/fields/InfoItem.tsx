@@ -21,19 +21,29 @@ export const InfoItem = ({
   const theme = useTheme();
 
   return (
-    <TouchableOpacity onPress={onPress} style={styles.container}>
+    <TouchableOpacity
+      onPress={onPress}
+      style={[styles.container, { borderBottomColor: theme.colors.outlineVariant }]}
+      activeOpacity={0.7}
+    >
       <View style={styles.leftContent}>
         <MaterialCommunityIcons
           name={icon}
-          size={24}
+          size={22}
           color={theme.colors.primary}
         />
-        <Text style={styles.label}>{label}</Text>
+        <Text style={[styles.label, { color: theme.colors.onSurface }]}>
+          {label}
+        </Text>
       </View>
 
       <View style={styles.rightContent}>
         <Text
-          style={[styles.value, !value && styles.placeholder]}
+          style={[
+            styles.value,
+            { color: value ? theme.colors.onSurface : theme.colors.onSurfaceVariant },
+            !value && styles.placeholder,
+          ]}
           numberOfLines={1}
         >
           {value || 'Add'}
@@ -41,7 +51,7 @@ export const InfoItem = ({
         {showChevron && (
           <MaterialCommunityIcons
             name='chevron-right'
-            size={24}
+            size={22}
             color={theme.colors.outline}
           />
         )}
@@ -55,12 +65,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 14,
     paddingHorizontal: 4,
-    borderBottomWidth: 1,
-    borderColor: 'white',
-    borderBlockColor: 'white',
-    color: 'white',
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   leftContent: {
     flexDirection: 'row',
@@ -77,17 +84,14 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    fontWeight: '400',
-    color: 'white',
+    fontWeight: '500',
   },
   value: {
-    fontSize: 16,
-    color: 'white',
+    fontSize: 15,
     textAlign: 'right',
     flex: 1,
   },
   placeholder: {
-    color: 'white',
     fontStyle: 'italic',
   },
 });

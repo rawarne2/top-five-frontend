@@ -3,7 +3,6 @@ import { StyleSheet, ScrollView, View } from 'react-native';
 import {
   Button,
   Text,
-  Surface,
   useTheme,
   ActivityIndicator,
 } from 'react-native-paper';
@@ -19,7 +18,7 @@ import { CustomSurface } from '../containers/CustomSurface';
 export const ProfileScreen = () => {
   const theme = useTheme();
   const logout = useLogout();
-  const { data: profile, isLoading, isError } = useFetchProfileQuery();
+  const { data: profile, isLoading, isError, refetch } = useFetchProfileQuery();
 
   const handleLogout = () => {
     logout.mutate();
@@ -27,18 +26,32 @@ export const ProfileScreen = () => {
 
   if (isLoading) {
     return (
-      <View style={styles.centerContainer}>
-        <Text>Loading profile...</Text>
-        <ActivityIndicator />
+      <View
+        style={[
+          styles.centerContainer,
+          { backgroundColor: theme.colors.background },
+        ]}
+      >
+        <Text style={{ color: theme.colors.onBackground }}>
+          Loading profile...
+        </Text>
+        <ActivityIndicator color={theme.colors.tertiary} />
       </View>
     );
   }
 
   if (isError) {
     return (
-      <View style={styles.centerContainer}>
-        <Text>Error loading profile</Text>
-        <Button mode='contained' onPress={() => window.location.reload()}>
+      <View
+        style={[
+          styles.centerContainer,
+          { backgroundColor: theme.colors.background },
+        ]}
+      >
+        <Text style={{ color: theme.colors.onBackground }}>
+          Error loading profile
+        </Text>
+        <Button mode='contained' onPress={() => refetch()}>
           Retry
         </Button>
       </View>
@@ -51,7 +64,10 @@ export const ProfileScreen = () => {
       showsVerticalScrollIndicator={false}
       style={{ backgroundColor: theme.colors.background }}
     >
-      <Text variant='headlineMedium' style={styles.title}>
+      <Text
+        variant='headlineMedium'
+        style={[styles.title, { color: theme.colors.onBackground }]}
+      >
         {`Hello, ${profile?.user_details?.first_name} ${profile?.user_details?.last_name}`}
       </Text>
 
@@ -98,7 +114,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
   },
   logoutButton: {
     marginTop: 24,

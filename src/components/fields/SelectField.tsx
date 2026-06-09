@@ -29,13 +29,24 @@ export function SelectField<T>({
         return (
           <TouchableOpacity
             key={choice.value}
-            style={styles.option}
+            style={[
+              styles.option,
+              { borderBottomColor: theme.colors.outlineVariant },
+              isSelected && {
+                backgroundColor: theme.colors.primaryContainer,
+              },
+            ]}
             onPress={() => onSelect(choice.value as T)}
+            activeOpacity={0.7}
           >
             <Text
               style={[
                 styles.optionText,
-                isSelected && { color: theme.colors.primary },
+                { color: theme.colors.onSurface },
+                isSelected && {
+                  color: theme.colors.onPrimaryContainer,
+                  fontWeight: '600',
+                },
               ]}
             >
               {choice.label}
@@ -44,8 +55,8 @@ export function SelectField<T>({
             {isSelected && (
               <MaterialCommunityIcons
                 name='check'
-                size={24}
-                color={theme.colors.primary}
+                size={22}
+                color={theme.colors.secondary}
               />
             )}
           </TouchableOpacity>
@@ -64,11 +75,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 16,
-    paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 0, 0, 0.1)',
+    paddingHorizontal: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
+    marginBottom: 2,
   },
   optionText: {
     fontSize: 16,
+    flex: 1,
   },
 });

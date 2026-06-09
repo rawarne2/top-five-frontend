@@ -1,7 +1,4 @@
 import React, { useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { Surface, Text, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { InfoItem } from '../fields/InfoItem';
 import { ProfileEditModal } from '../modals/ProfileEditModal';
 import { SelectField } from '../fields/SelectField';
@@ -18,7 +15,6 @@ interface FiltersSectionProps {
 }
 
 export const FiltersSection: React.FC<FiltersSectionProps> = ({ profile }) => {
-  const theme = useTheme();
   const [editingField, setEditingField] = useState<EditingField>(null);
   const [ageRange, setAgeRange] = useState<[number, number]>([
     profile.min_preferred_age,

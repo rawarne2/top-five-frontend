@@ -29,9 +29,13 @@ export const MultiSelectField = ({
 
   return (
     <View style={styles.container}>
-      {/* Selected Chips */}
       {selectedValues.length > 0 && (
-        <View style={styles.selectedContainer}>
+        <View
+          style={[
+            styles.selectedContainer,
+            { borderBottomColor: theme.colors.outlineVariant },
+          ]}
+        >
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -45,7 +49,11 @@ export const MultiSelectField = ({
                 <Chip
                   key={value}
                   onClose={() => toggleSelection(value)}
-                  style={styles.chip}
+                  style={[
+                    styles.chip,
+                    { backgroundColor: theme.colors.primaryContainer },
+                  ]}
+                  textStyle={{ color: theme.colors.onPrimaryContainer }}
                 >
                   {choice.label}
                 </Chip>
@@ -55,7 +63,6 @@ export const MultiSelectField = ({
         </View>
       )}
 
-      {/* Choices List */}
       <ScrollView style={styles.choicesList}>
         {choices.map((choice) => {
           const isSelected = selectedValues.includes(choice.value);
@@ -67,15 +74,27 @@ export const MultiSelectField = ({
           return (
             <TouchableOpacity
               key={choice.value}
-              style={[styles.option, isDisabled && styles.optionDisabled]}
+              style={[
+                styles.option,
+                { borderBottomColor: theme.colors.outlineVariant },
+                isSelected && {
+                  backgroundColor: theme.colors.primaryContainer,
+                },
+                isDisabled && styles.optionDisabled,
+              ]}
               onPress={() => toggleSelection(choice.value)}
               disabled={isDisabled}
+              activeOpacity={0.7}
             >
               <Text
                 style={[
                   styles.optionText,
-                  isSelected && { color: theme.colors.primary },
-                  isDisabled && styles.optionTextDisabled,
+                  { color: theme.colors.onSurface },
+                  isSelected && {
+                    color: theme.colors.onPrimaryContainer,
+                    fontWeight: '600',
+                  },
+                  isDisabled && { color: theme.colors.outline },
                 ]}
               >
                 {choice.label}
@@ -84,8 +103,8 @@ export const MultiSelectField = ({
               {isSelected && (
                 <MaterialCommunityIcons
                   name='check'
-                  size={24}
-                  color={theme.colors.primary}
+                  size={22}
+                  color={theme.colors.secondary}
                 />
               )}
             </TouchableOpacity>
@@ -93,9 +112,10 @@ export const MultiSelectField = ({
         })}
       </ScrollView>
 
-      {/* Max Selections Notice */}
       {maxSelections && (
-        <Text style={styles.notice}>Select up to {maxSelections} options</Text>
+        <Text style={[styles.notice, { color: theme.colors.onSurfaceVariant }]}>
+          Select up to {maxSelections} options
+        </Text>
       )}
     </View>
   );
@@ -106,16 +126,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   selectedContainer: {
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 0, 0, 0.1)',
+    borderBottomWidth: StyleSheet.hairlineWidth,
     paddingVertical: 8,
   },
   chipsContainer: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 4,
     gap: 8,
   },
   chip: {
-    marginRight: 8,
+    marginRight: 4,
   },
   choicesList: {
     flex: 1,
@@ -125,23 +144,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 16,
-    paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 0, 0, 0.1)',
+    paddingHorizontal: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
+    marginBottom: 2,
   },
   optionDisabled: {
     opacity: 0.5,
   },
   optionText: {
     fontSize: 16,
-  },
-  optionTextDisabled: {
-    color: 'rgba(0, 0, 0, 0.4)',
+    flex: 1,
   },
   notice: {
     textAlign: 'center',
     padding: 8,
-    color: 'rgba(0, 0, 0, 0.6)',
     fontSize: 14,
   },
 });

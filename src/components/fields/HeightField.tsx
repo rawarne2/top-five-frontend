@@ -22,39 +22,59 @@ export const HeightField = ({
     <View style={styles.container}>
       <View style={styles.pickerContainer}>
         <View style={styles.pickerWrapper}>
-          <Text style={styles.label}>Feet</Text>
-          <Picker
-            selectedValue={feet}
-            onValueChange={(value) => onChangeFeet(Number(value))}
+          <Text style={[styles.label, { color: theme.colors.onSurface }]}>
+            Feet
+          </Text>
+          <View
             style={[
-              styles.picker,
-              { backgroundColor: theme.colors.surfaceVariant },
+              styles.pickerFrame,
+              {
+                backgroundColor: theme.colors.surfaceVariant,
+                borderColor: theme.colors.outlineVariant,
+              },
             ]}
           >
-            {Array.from({ length: 5 }, (_, i) => i + 3).map((num) => (
-              <Picker.Item key={num} label={`${num} ft`} value={num} />
-            ))}
-          </Picker>
+            <Picker
+              selectedValue={feet}
+              onValueChange={(value) => onChangeFeet(Number(value))}
+              style={styles.picker}
+              itemStyle={{ color: theme.colors.onSurface }}
+            >
+              {Array.from({ length: 5 }, (_, i) => i + 3).map((num) => (
+                <Picker.Item key={num} label={`${num} ft`} value={num} />
+              ))}
+            </Picker>
+          </View>
         </View>
 
         <View style={styles.pickerWrapper}>
-          <Text style={styles.label}>Inches</Text>
-          <Picker
-            selectedValue={inches}
-            onValueChange={(value) => onChangeInches(Number(value))}
+          <Text style={[styles.label, { color: theme.colors.onSurface }]}>
+            Inches
+          </Text>
+          <View
             style={[
-              styles.picker,
-              { backgroundColor: theme.colors.surfaceVariant },
+              styles.pickerFrame,
+              {
+                backgroundColor: theme.colors.surfaceVariant,
+                borderColor: theme.colors.outlineVariant,
+              },
             ]}
           >
-            {Array.from({ length: 12 }, (_, i) => i).map((num) => (
-              <Picker.Item key={num} label={`${num} in`} value={num} />
-            ))}
-          </Picker>
+            <Picker
+              selectedValue={inches}
+              onValueChange={(value) => onChangeInches(Number(value))}
+              style={styles.picker}
+              itemStyle={{ color: theme.colors.onSurface }}
+            >
+              {Array.from({ length: 12 }, (_, i) => i).map((num) => (
+                <Picker.Item key={num} label={`${num} in`} value={num} />
+              ))}
+            </Picker>
+          </View>
         </View>
       </View>
 
-      <Text style={styles.totalHeight}>
+      <Text style={[styles.totalHeight, { color: theme.colors.onSurface }]}>
         {feet}' {inches}"
       </Text>
     </View>
@@ -64,12 +84,13 @@ export const HeightField = ({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    padding: 16,
+    padding: 8,
   },
   pickerContainer: {
     flexDirection: 'row',
     gap: 16,
     marginBottom: 16,
+    width: '100%',
   },
   pickerWrapper: {
     flex: 1,
@@ -79,6 +100,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 8,
     fontWeight: '500',
+  },
+  pickerFrame: {
+    width: '100%',
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   picker: {
     width: '100%',

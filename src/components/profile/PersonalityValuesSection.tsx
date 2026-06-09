@@ -1,5 +1,4 @@
 import React, { useState, useCallback } from 'react';
-import { useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { InfoItem } from '../fields/InfoItem';
 import { ProfileEditModal } from '../modals/ProfileEditModal';
@@ -47,7 +46,6 @@ interface FieldConfig {
 export const PersonalityValuesSection: React.FC<
   PersonalityValuesSectionProps
 > = ({ profile }) => {
-  const theme = useTheme();
   const [editingField, setEditingField] = useState<EditingField>(null);
   const [draftValue, setDraftValue] = useState<any>(null);
   const { data: choices, isLoading: isLoadingChoices } = useProfileChoices();

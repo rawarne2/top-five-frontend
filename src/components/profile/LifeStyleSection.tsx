@@ -1,5 +1,4 @@
 import React, { useState, useCallback } from 'react';
-import { useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { InfoItem } from '../fields/InfoItem';
 import { ProfileEditModal } from '../modals/ProfileEditModal';
@@ -38,7 +37,6 @@ interface LifestyleSectionProps {
 export const LifestyleSection: React.FC<LifestyleSectionProps> = ({
   profile,
 }) => {
-  const theme = useTheme();
   const [editingField, setEditingField] = useState<EditingField>(null);
   const [draftValue, setDraftValue] = useState<string | null>(null);
   const { data: choices, isLoading: isLoadingChoices } = useProfileChoices();

@@ -18,8 +18,8 @@ export const AgeRangeSelector: React.FC<AgeRangeSelectorProps> = ({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>
-        Age Range: {minAge} - {maxAge} years
+      <Text style={[styles.label, { color: theme.colors.onSurface }]}>
+        Age Range: {minAge} – {maxAge} years
       </Text>
       <Slider
         value={[minAge, maxAge]}
@@ -27,9 +27,9 @@ export const AgeRangeSelector: React.FC<AgeRangeSelectorProps> = ({
         minimumValue={18}
         maximumValue={99}
         step={1}
-        minimumTrackTintColor={theme.colors.primary}
-        maximumTrackTintColor={theme.colors.surfaceVariant}
-        thumbTintColor={theme.colors.primary}
+        minimumTrackTintColor={theme.colors.secondary}
+        maximumTrackTintColor={theme.colors.outlineVariant}
+        thumbTintColor={theme.colors.secondary}
         trackStyle={styles.track}
         containerStyle={styles.slider}
       />
@@ -39,17 +39,19 @@ export const AgeRangeSelector: React.FC<AgeRangeSelectorProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    padding: 12,
   },
   label: {
     fontSize: 16,
     textAlign: 'center',
     marginBottom: 20,
+    fontWeight: '500',
   },
   slider: {
     height: 40,
   },
   track: {
     height: 4,
+    borderRadius: 2,
   },
 });
