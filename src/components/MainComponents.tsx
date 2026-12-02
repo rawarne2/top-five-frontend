@@ -5,6 +5,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { useFetchProfileQuery } from '../hooks/queries';
 import LoginScreen from '../screens/LoginScreen';
 import SignupScreen from '../screens/SignupScreen';
+import VerifyEmailScreen from '../screens/VerifyEmailScreen';
+import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
+import ResetPasswordScreen from '../screens/ResetPasswordScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import ChatScreen from '../screens/ChatScreen';
 import TabNavigator from './TabNavigator';
@@ -64,6 +67,9 @@ const MainComponents = () => {
     <Stack.Navigator id={'AuthStack' as undefined} screenOptions={{ headerShown: false }}>
       <Stack.Screen name='Login' component={LoginScreen} />
       <Stack.Screen name='Signup' component={SignupScreen} />
+      <Stack.Screen name='VerifyEmail' component={VerifyEmailScreen} />
+      <Stack.Screen name='ForgotPassword' component={ForgotPasswordScreen} />
+      <Stack.Screen name='ResetPassword' component={ResetPasswordScreen} />
     </Stack.Navigator>
   );
 };

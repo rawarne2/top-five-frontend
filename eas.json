@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 9.0.7"
+    "version": ">= 9.0.7",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
@@ -11,11 +12,22 @@
       }
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "channel": "preview",
+      "environment": "preview"
     },
-    "production": {}
+    "production": {
+      "autoIncrement": true,
+      "channel": "production",
+      "environment": "production"
+    }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {},
+      "android": {
+        "track": "internal"
+      }
+    }
   }
 }

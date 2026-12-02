@@ -27,6 +27,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>topfive</string>
 				<string>com.rawarne2.topfivefrontend</string>
 			</array>
 		</dict>

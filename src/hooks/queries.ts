@@ -6,6 +6,16 @@ import { Profile, ProfileChoices } from "../types/profile";
 
 
 
+// The list endpoints return either a bare array / `{ matches }` (legacy) or a DRF
+// page `{ count, next, previous, results }` once the backend enables pagination
+// (see CONTRACT.md in top-five-backend). Normalize every shape to an array.
+export const toList = <T = any>(data: any): T[] => {
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.results)) return data.results;
+    if (Array.isArray(data?.matches)) return data.matches;
+    return [];
+};
+
 const fetchProfile = async (): Promise<Profile> => {
     try {
         const userId = await getSecureStoreUID();
@@ -29,7 +39,7 @@ export const useFetchProfileQuery = () => {
 export const fetchPotentialMatches = async () => {
     try {
         const response = await apiClient.get('/api/users/potential_matches/');
-        return response.data;
+        return toList(response.data);
     } catch (error) {
         console.error('Error fetching potential matches:', error);
         throw error;
@@ -46,10 +56,7 @@ export const useFetchPotentialMatches = () => {
 export const fetchMatches = async () => {
     try {
         const response = await apiClient.get('/api/users/matches/');
-        const data = response.data as any;
-        if (Array.isArray(data)) return data;
-        if (data?.matches && Array.isArray(data.matches)) return data.matches;
-        return [];
+        return toList(response.data);
     } catch (error) {
         const status = (error as any)?.response?.status;
         if (status === 404) return [];
@@ -70,7 +77,7 @@ export const useMessages = (matchId: number) => {
         queryKey: ['messages', matchId],
         queryFn: async () => {
             const response = await apiClient.get(`/api/users/matches/${matchId}/messages/`);
-            return response.data;
+            return toList(response.data);
         },
         // Lightweight near-real-time: poll while the chat is open.
         refetchInterval: 5000,

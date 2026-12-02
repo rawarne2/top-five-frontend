@@ -2,6 +2,7 @@
   "expo": {
     "name": "Top Five Dating App",
     "slug": "top-five-frontend",
+    "scheme": "topfive",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

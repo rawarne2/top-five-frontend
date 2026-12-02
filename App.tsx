@@ -10,6 +10,19 @@ import { customTheme } from './src/constants/customTheme';
 import { useReactQueryDevTools } from '@dev-plugins/react-query';
 const queryClient = new QueryClient();
 
+// Links in the verification / password-reset emails (`<FRONTEND_URL>/verify?token=…`
+// and `/reset?token=…`, see CONTRACT.md in top-five-backend) open these screens;
+// the `token` query param arrives as `route.params.token`.
+const linking = {
+  prefixes: ['topfive://'],
+  config: {
+    screens: {
+      VerifyEmail: 'verify',
+      ResetPassword: 'reset',
+    },
+  },
+};
+
 export default function App() {
   useReactQueryDevTools(queryClient);
   return (
@@ -17,7 +30,7 @@ export default function App() {
       <AuthProvider>
         <PaperProvider theme={customTheme}>
           <GestureHandlerRootView style={{ flex: 1 }}>
-            <NavigationContainer>
+            <NavigationContainer linking={linking}>
               <View style={styles.mainView}>
                 <MainComponents />
               </View>

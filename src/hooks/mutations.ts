@@ -67,38 +67,47 @@ const uploadPhotos = async (photos: PhotoUpload[]): Promise<Profile> => {
     }
 };
 
+export type ApiError = {
+    status?: number;
+    /** Stable machine-readable code from the backend, e.g. `email_not_verified`. */
+    code?: string;
+    message: string;
+};
+
+/** Normalize an Axios error into something a screen can branch on and display. */
+export const getApiError = (error: any, fallback = 'Something went wrong. Please try again.'): ApiError => {
+    const status: number | undefined = error?.response?.status;
+    const data = error?.response?.data;
+    if (status === 429) {
+        return { status, code: 'throttled', message: 'Too many attempts. Please wait a minute and try again.' };
+    }
+    return { status, code: data?.code, message: data?.error ?? data?.detail ?? fallback };
+};
+
+const persistSession = async (data: LoginResponse): Promise<LoginResponse> => {
+    const { access, refresh } = data.tokens;
+    await saveTokenAndUserIdToSS(access, refresh, data.user.id.toString());
+    return { user: data.user, tokens: { access, refresh } };
+};
+
 export const useLogin = (useAuth: () => AuthContextType) => {
     const queryClient = useQueryClient();
     const { setIsLoggedIn } = useAuth();
 
     return useMutation({
         mutationKey: ['login'],
+        // Rejects on failure so the screen can show the error (and branch on
+        // `email_not_verified`); only a real session flips the auth state.
         mutationFn: async (credentials: {
             email: string;
             password: string;
-        }): Promise<LoginResponse | null> => {
-            try {
-                const response = await apiClient.post('api/users/login/', credentials);
-                if (!response) return null;
-
-                const { access, refresh } = response?.data?.tokens;
-                const user: User = response.data.user;
-                const userId = user?.id;
-
-                await saveTokenAndUserIdToSS(access, refresh, userId.toString());
-
-                return { user, tokens: { access, refresh } };
-            } catch (error) {
-                console.error('useLogin mutation error: ', error);
-                return null;
-            }
+        }): Promise<LoginResponse> => {
+            const response = await apiClient.post('api/users/login/', credentials);
+            return persistSession(response.data);
         },
-        onSuccess: (user) => {
-            queryClient.setQueryData(['user'], user);
+        onSuccess: (data) => {
+            queryClient.setQueryData(['user'], data.user);
             setIsLoggedIn(true);
-        },
-        onError: (error) => {
-            console.error('Error logging in: ', error);
         },
     });
 };
@@ -111,18 +120,44 @@ type SignupCredentials = {
     birthdate: string; // YYYY-MM-DD
 };
 
+export type SignupResult =
+    | ({ verificationRequired: false } & LoginResponse)
+    | { verificationRequired: true; user: User };
+
 export const useSignup = (useAuth: () => AuthContextType) => {
     const queryClient = useQueryClient();
     const { setIsLoggedIn } = useAuth();
 
     return useMutation({
         mutationKey: ['signup'],
-        mutationFn: async (credentials: SignupCredentials): Promise<LoginResponse> => {
+        mutationFn: async (credentials: SignupCredentials): Promise<SignupResult> => {
             const response = await apiClient.post('api/users/signup/', credentials);
-            const { access, refresh } = response.data.tokens;
-            const user: User = response.data.user;
-            await saveTokenAndUserIdToSS(access, refresh, user.id.toString());
-            return { user, tokens: { access, refresh } };
+            // With email verification on, the backend returns no tokens: the
+            // user must verify first (verify_email then logs them in).
+            if (response.data.verification_required || !response.data.tokens) {
+                return { verificationRequired: true, user: response.data.user };
+            }
+            const session = await persistSession(response.data);
+            return { verificationRequired: false, ...session };
+        },
+        onSuccess: (data) => {
+            if (data.verificationRequired) return;
+            queryClient.setQueryData(['user'], data.user);
+            setIsLoggedIn(true);
+        },
+    });
+};
+
+/** Exchange the token from the verification email for a session. */
+export const useVerifyEmail = (useAuth: () => AuthContextType) => {
+    const queryClient = useQueryClient();
+    const { setIsLoggedIn } = useAuth();
+
+    return useMutation({
+        mutationKey: ['verifyEmail'],
+        mutationFn: async (token: string): Promise<LoginResponse> => {
+            const response = await apiClient.post('api/users/verify_email/', { token });
+            return persistSession(response.data);
         },
         onSuccess: (data) => {
             queryClient.setQueryData(['user'], data.user);
@@ -130,6 +165,33 @@ export const useSignup = (useAuth: () => AuthContextType) => {
         },
     });
 };
+
+export const useResendVerification = () =>
+    useMutation({
+        mutationKey: ['resendVerification'],
+        mutationFn: async (email: string) => {
+            await apiClient.post('api/users/resend_verification/', { email });
+        },
+    });
+
+export const useRequestPasswordReset = () =>
+    useMutation({
+        mutationKey: ['requestPasswordReset'],
+        mutationFn: async (email: string) => {
+            await apiClient.post('api/users/password_reset_request/', { email });
+        },
+    });
+
+export const useConfirmPasswordReset = () =>
+    useMutation({
+        mutationKey: ['confirmPasswordReset'],
+        mutationFn: async ({ token, newPassword }: { token: string; newPassword: string }) => {
+            await apiClient.post('api/users/password_reset_confirm/', {
+                token,
+                new_password: newPassword,
+            });
+        },
+    });
 
 export const useLogout = () => {
     const queryClient = useQueryClient();

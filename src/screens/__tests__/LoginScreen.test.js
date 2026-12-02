@@ -23,6 +23,7 @@ const mockLoginMutate = jest.fn();
 jest.mock('../../hooks/mutations', () => ({
   useLogin: () => ({
     mutate: mockLoginMutate,
+    mutateAsync: mockLoginMutate,
     isLoading: false,
   }),
 }));

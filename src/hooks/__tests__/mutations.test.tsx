@@ -16,7 +16,15 @@ jest.mock('../../utils/tokenManager', () => ({
 }));
 
 import apiClient from '../../api/apiClient';
-import { useSignup, useSwipe, useSendMessage } from '../mutations';
+import {
+  getApiError,
+  useLogin,
+  useSignup,
+  useSwipe,
+  useSendMessage,
+  useVerifyEmail,
+} from '../mutations';
+import { saveTokenAndUserIdToSS } from '../../utils/tokenManager';
 
 const mockedClient = apiClient as unknown as {
   post: jest.Mock;
@@ -60,6 +68,90 @@ describe('useSignup', () => {
       expect.objectContaining({ email: 'a@b.com' })
     );
     await waitFor(() => expect(setIsLoggedIn).toHaveBeenCalledWith(true));
+  });
+});
+
+describe('email verification gate', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('signup without tokens asks for verification and does not log in', async () => {
+    const setIsLoggedIn = jest.fn();
+    const fakeUseAuth = () => ({ isLoggedIn: false, setIsLoggedIn }) as any;
+    mockedClient.post.mockResolvedValueOnce({
+      data: {
+        user: { id: 42, email: 'a@b.com', first_name: 'A' },
+        verification_required: true,
+      },
+    });
+
+    const { result } = renderHook(() => useSignup(fakeUseAuth), {
+      wrapper: createWrapper(),
+    });
+    const outcome = await result.current.mutateAsync({
+      email: 'a@b.com',
+      password: 'password123',
+      first_name: 'A',
+      birthdate: '1995-01-01',
+    });
+
+    expect(outcome.verificationRequired).toBe(true);
+    expect(saveTokenAndUserIdToSS).not.toHaveBeenCalled();
+    expect(setIsLoggedIn).not.toHaveBeenCalled();
+  });
+
+  it('login rejects with the backend error code and stays logged out', async () => {
+    const setIsLoggedIn = jest.fn();
+    const fakeUseAuth = () => ({ isLoggedIn: false, setIsLoggedIn }) as any;
+    mockedClient.post.mockRejectedValueOnce({
+      response: {
+        status: 403,
+        data: { error: 'Please verify', code: 'email_not_verified' },
+      },
+    });
+
+    const { result } = renderHook(() => useLogin(fakeUseAuth), {
+      wrapper: createWrapper(),
+    });
+    const error = await result.current
+      .mutateAsync({ email: 'a@b.com', password: 'x' })
+      .catch((e) => e);
+
+    expect(getApiError(error).code).toBe('email_not_verified');
+    expect(setIsLoggedIn).not.toHaveBeenCalled();
+  });
+
+  it('verifying the emailed token stores the session and logs in', async () => {
+    const setIsLoggedIn = jest.fn();
+    const fakeUseAuth = () => ({ isLoggedIn: false, setIsLoggedIn }) as any;
+    mockedClient.post.mockResolvedValueOnce({
+      data: {
+        user: { id: 42, email: 'a@b.com', first_name: 'A' },
+        tokens: { access: 'acc', refresh: 'ref' },
+      },
+    });
+
+    const { result } = renderHook(() => useVerifyEmail(fakeUseAuth), {
+      wrapper: createWrapper(),
+    });
+    await result.current.mutateAsync('signed-token');
+
+    expect(mockedClient.post).toHaveBeenCalledWith('api/users/verify_email/', {
+      token: 'signed-token',
+    });
+    expect(saveTokenAndUserIdToSS).toHaveBeenCalledWith('acc', 'ref', '42');
+    await waitFor(() => expect(setIsLoggedIn).toHaveBeenCalledWith(true));
+  });
+});
+
+describe('getApiError', () => {
+  it('maps 429 to a friendly throttled message', () => {
+    const error = getApiError({ response: { status: 429, data: {} } });
+    expect(error.code).toBe('throttled');
+    expect(error.message).toMatch(/too many attempts/i);
+  });
+
+  it('falls back when the response has no error text', () => {
+    expect(getApiError({}, 'fallback').message).toBe('fallback');
   });
 });
 

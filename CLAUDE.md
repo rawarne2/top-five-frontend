@@ -6,6 +6,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Expo / React Native (new architecture) dating app with Material Design via `react-native-paper`. Talks to a separate Django REST backend (JWT auth) and uploads photos directly to AWS S3 via presigned URLs.
 
+## Sibling repo & shared API contract
+
+This app's only backend is **`top-five-backend`** (local path `../top-five-backend`) — Django 5.2 + DRF, Postgres, SimpleJWT, S3 presigned uploads. Run it with `source .venv/bin/activate && python manage.py runserver` (tests: `pytest`); point this app at it with `API_URL` in `.env`.
+
+**The HTTP contract lives in one place: [`../top-five-backend/CONTRACT.md`](../top-five-backend/CONTRACT.md)** — endpoints, request/response shapes, token lifetimes, error `code`s, the photo-upload convention. Read it before touching `src/api`, `src/hooks/queries.ts`, `src/hooks/mutations.ts` or `src/types`. Rules:
+
+- A change to what this app sends or expects is a contract change: update `CONTRACT.md` and the backend together.
+- **List endpoints** (`potential_matches`, `matches`, `messages`) may return a bare array / `{ matches }` *or* a DRF page `{ count, next, previous, results }` depending on the backend's `PAGINATE_LISTS` flag. Always read them through `toList()` in `src/hooks/queries.ts`.
+- **Email verification** is gated by the backend's `REQUIRE_EMAIL_VERIFICATION`: signup may return `verification_required: true` with no tokens (→ `VerifyEmail` screen), and login may fail with `code: "email_not_verified"`. Branch on `getApiError(err).code` (`src/hooks/mutations.ts`), never on message text.
+- **Deep links**: emails link to `<FRONTEND_URL>/verify?token=…` and `/reset?token=…`; the `linking` config in `App.tsx` (scheme `topfive://`, set in `app.json`) routes them to `VerifyEmailScreen` / `ResetPasswordScreen`.
+- **Tokens**: access 15 min, refresh 14 days, rotating — the request interceptor in `src/api/apiClient.ts` refreshes transparently; public endpoints must be listed in its `publicPaths` and called with the exact same path string.
+- **Photos**: S3 keys are `user_{id}/photo_{i}.jpg`; `findUrlByPhotoNumber` depends on that suffix. Never show another user's `email` — the backend no longer sends it (`user_details` is `{id, first_name, last_name}`).
+- **Config**: production `API_URL` comes from EAS environment variables (`eas.json` build profiles set `environment`), never from a committed file. `.env` is gitignored — keep secrets and tokens out of it.
+
 ## Commands
 
 - `npm start` — Expo dev server

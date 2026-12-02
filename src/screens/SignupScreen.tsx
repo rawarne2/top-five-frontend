@@ -11,7 +11,7 @@ import {
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
-import { useSignup } from '../hooks/mutations';
+import { getApiError, useSignup } from '../hooks/mutations';
 
 function SignupScreen() {
   const theme = useTheme();
@@ -35,18 +35,23 @@ function SignupScreen() {
   const onSubmit = async (data) => {
     setSubmitError(null);
     try {
-      await mutateAsync({
+      const email = data.email.trim().toLowerCase();
+      // Exactly the fields the backend's signup allowlist accepts.
+      const result = await mutateAsync({
         first_name: data.first_name.trim(),
-        email: data.email.trim().toLowerCase(),
+        email,
         password: data.password,
         birthdate: data.birthdate,
       });
-      // On success, isLoggedIn flips and the navigator swaps to the app stack.
+      if (result.verificationRequired) {
+        navigation.navigate('VerifyEmail', { email });
+      }
+      // Otherwise isLoggedIn flips and the navigator swaps to the app stack.
     } catch (err: any) {
-      const message =
-        err?.response?.data?.error ??
-        'Could not create your account. Please try again.';
-      setSubmitError(message);
+      setSubmitError(
+        getApiError(err, 'Could not create your account. Please try again.')
+          .message
+      );
     }
   };
 

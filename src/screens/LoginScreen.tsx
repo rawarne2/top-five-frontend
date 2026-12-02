@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, Image } from 'react-native';
 import {
   ActivityIndicator,
@@ -10,7 +10,7 @@ import {
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
-import { useLogin } from '../hooks/mutations';
+import { getApiError, useLogin } from '../hooks/mutations';
 
 function LoginScreen() {
   const theme = useTheme();
@@ -26,10 +26,25 @@ function LoginScreen() {
     },
   });
 
-  const { mutate, isPending } = useLogin(useAuth);
+  const { mutateAsync, isPending } = useLogin(useAuth);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const onSubmit = async (data) => {
-    await mutate({ email: data.email, password: data.password });
+    setSubmitError(null);
+    const email = data.email.trim().toLowerCase();
+    try {
+      await mutateAsync({ email, password: data.password });
+      // On success, isLoggedIn flips and the navigator swaps to the app stack.
+    } catch (err) {
+      const apiError = getApiError(err, 'Could not log in. Please try again.');
+      if (apiError.code === 'email_not_verified') {
+        navigation.navigate('VerifyEmail', { email });
+        return;
+      }
+      setSubmitError(
+        apiError.status === 401 ? 'Incorrect email or password.' : apiError.message
+      );
+    }
   };
 
   if (isPending)
@@ -124,6 +139,11 @@ function LoginScreen() {
             {errors.password.message}
           </Text>
         )}
+        {submitError && (
+          <Text style={{ color: theme.colors.error }} testID='login-error'>
+            {submitError}
+          </Text>
+        )}
         <Button
           onPress={handleSubmit(onSubmit)}
           mode='contained-tonal'
@@ -143,6 +163,14 @@ function LoginScreen() {
           testID='signup-button'
         >
           {'Sign Up'}
+        </Button>
+        <Button
+          onPress={() => navigation.navigate('ForgotPassword')}
+          mode='text'
+          textColor={theme.colors.onBackground}
+          testID='forgot-password-button'
+        >
+          {'Forgot password?'}
         </Button>
       </View>
     </View>

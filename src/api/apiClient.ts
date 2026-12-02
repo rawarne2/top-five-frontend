@@ -21,7 +21,15 @@ if (__DEV__) {
 
 // Request Interceptor
 apiClient.interceptors.request.use(async (config) => {
-    const publicPaths = ['api/token/refresh/', 'api/users/login/', 'api/users/signup/'];
+    const publicPaths = [
+        'api/token/refresh/',
+        'api/users/login/',
+        'api/users/signup/',
+        'api/users/verify_email/',
+        'api/users/resend_verification/',
+        'api/users/password_reset_request/',
+        'api/users/password_reset_confirm/',
+    ];
     if (publicPaths.some((p) => config.url === p)) {
         return config;
     }
