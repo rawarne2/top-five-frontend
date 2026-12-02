@@ -4,10 +4,20 @@ import {
   screen,
   fireEvent,
   waitFor,
+  act,
 } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NavigationContainer } from '@react-navigation/native';
 import LoginScreen from '../LoginScreen';
+
+// react-native-paper's `Text` resolves to undefined under the jest-expo
+// transform, which crashes LoginScreen's error branches. Fall back to the
+// RN Text for it while keeping the rest of paper intact.
+jest.mock('react-native-paper', () => {
+  const actual = jest.requireActual('react-native-paper');
+  const { Text } = jest.requireActual('react-native');
+  return { ...actual, Text };
+});
 
 // Mock the AuthContext
 const mockSetIsLoggedIn = jest.fn();
@@ -53,7 +63,7 @@ describe('LoginScreen', () => {
     render(<LoginScreen />, { wrapper: createWrapper() });
   });
 
-  xit('renders all required elements', () => {
+  it('renders all required elements', () => {
     render(<LoginScreen />, { wrapper: createWrapper() });
 
     expect(screen.getByTestId('email-input')).toBeTruthy();
@@ -62,20 +72,21 @@ describe('LoginScreen', () => {
     expect(screen.getByTestId('signup-button')).toBeTruthy();
   });
 
-  xit('handles input changes correctly', () => {
+  it('handles input changes correctly', () => {
     render(<LoginScreen />, { wrapper: createWrapper() });
 
-    const emailInput = screen.getByTestId('email-input');
-    const passwordInput = screen.getByTestId('password-input');
+    fireEvent.changeText(screen.getByTestId('email-input'), 'test@example.com');
+    fireEvent.changeText(screen.getByTestId('password-input'), 'password123');
 
-    fireEvent.changeText(emailInput, 'test@example.com');
-    fireEvent.changeText(passwordInput, 'password123');
-
-    expect(emailInput.props.value).toBe('test@example.com');
-    expect(passwordInput.props.value).toBe('password123');
+    expect(screen.getByTestId('email-input').props.value).toBe(
+      'test@example.com'
+    );
+    expect(screen.getByTestId('password-input').props.value).toBe(
+      'password123'
+    );
   });
 
-  xit('submits the form with correct data', async () => {
+  it('submits the form with correct data', async () => {
     render(<LoginScreen />, { wrapper: createWrapper() });
 
     const emailInput = screen.getByTestId('email-input');
@@ -93,15 +104,17 @@ describe('LoginScreen', () => {
       });
     });
   });
-  xit('displays error message when email or password is not entered', async () => {
+  it('displays error message when email or password is not entered', async () => {
     render(<LoginScreen />, { wrapper: createWrapper() });
 
-    const emailInput = screen.getByTestId('email-input');
-    const passwordInput = screen.getByTestId('password-input');
+    fireEvent.changeText(screen.getByTestId('email-input'), '');
+    fireEvent.changeText(screen.getByTestId('password-input'), '');
 
-    fireEvent.changeText(emailInput, '');
-    fireEvent.changeText(passwordInput, '');
-    fireEvent.press(screen.getByTestId('login-button'));
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('login-button'));
+    });
+
     expect(screen.getByTestId('email-error')).toBeTruthy();
+    expect(mockLoginMutate).not.toHaveBeenCalled();
   });
 });
